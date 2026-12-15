@@ -488,7 +488,7 @@ class WooMigrateProducts extends Base
 			{
 				$listItem = $item->getListItems( 'text', 'default', 'short' )->first() ?? $manager->createListItem();
 				$refItem = $listItem->getRefItem() ?: $textManager->create();
-				$refItem->setType( 'short' )->setLanguageId( $langId )->setContent( $this->markdown( $short ) );
+				$refItem->setType( 'short' )->setLanguageId( $langId )->setContent( \Aimeos\MShop\Text\Markdown::fromHtml( $short ) );
 				$item->addListItem( 'text', $listItem, $refItem->setLabel( mb_substr( strip_tags( $short ), 0, 60 ) ) );
 			}
 
@@ -496,7 +496,7 @@ class WooMigrateProducts extends Base
 			{
 				$listItem = $item->getListItems( 'text', 'default', 'long' )->first() ?? $manager->createListItem();
 				$refItem = $listItem->getRefItem() ?: $textManager->create();
-				$refItem->setType( 'long' )->setLanguageId( $langId )->setContent( $this->markdown( $text ) );
+				$refItem->setType( 'long' )->setLanguageId( $langId )->setContent( \Aimeos\MShop\Text\Markdown::fromHtml( $text ) );
 				$item->addListItem( 'text', $listItem, $refItem->setLabel( mb_substr( strip_tags( $text ), 0, 60 ) ) );
 			}
 
@@ -586,24 +586,5 @@ class WooMigrateProducts extends Base
 			'variable' => 'select',
 			default => 'default'
 		};
-	}
-
-
-	/**
-	 * Converts the WordPress HTML content to Markdown
-	 *
-	 * @param string $html HTML content, paragraphs may be separated by empty lines only
-	 * @return string Markdown content
-	 */
-	protected function markdown( string $html ) : string
-	{
-		// classic editor content has no paragraph tags, they are added by wpautop() when rendering
-		if( !preg_match( '#<(p|div|h[1-6]|ul|ol|table|blockquote|pre)[\s>]#i', $html ) )
-		{
-			$list = preg_split( '/\n\s*\n/', trim( $html ) ) ?: [];
-			$html = '<p>' . implode( '</p><p>', array_map( fn( $str ) => nl2br( $str, false ), $list ) ) . '</p>';
-		}
-
-		return \Aimeos\MShop\Text\Markdown::fromHtml( $html );
 	}
 }
