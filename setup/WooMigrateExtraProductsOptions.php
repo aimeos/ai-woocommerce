@@ -208,7 +208,7 @@ class WooMigrateExtraProductsOptions extends Base
 			{
 				$listItem = $item->getListItems( 'text', 'default', 'long' )->first() ?: $this->listItem();
 				$refItem = $listItem->getRefItem() ?: $this->text();
-				$refItem->setType( 'long' )->setContent( $desc )->setLabel( mb_strcut( $desc, 0, 100 ) );
+				$refItem->setType( 'long' )->setContent( $this->markdown( $desc ) )->setLabel( mb_strcut( strip_tags( $desc ), 0, 100 ) );
 				$item->addListItem( 'text', $listItem, $refItem );
 			}
 
@@ -480,7 +480,7 @@ class WooMigrateExtraProductsOptions extends Base
 		{
 			$listItem = $item->getListItems( 'text', 'default', 'long' )->first() ?: $this->listItem();
 			$refItem = $listItem->getRefItem() ?: $this->text();
-			$refItem->setType( 'long' )->setContent( $desc )->setLabel( mb_strcut( $desc, 0, 100 ) );
+			$refItem->setType( 'long' )->setContent( $this->markdown( $desc ) )->setLabel( mb_strcut( strip_tags( $desc ), 0, 100 ) );
 			$item->addListItem( 'text', $listItem, $refItem );
 		}
 
@@ -578,5 +578,24 @@ class WooMigrateExtraProductsOptions extends Base
 		}
 
 		return clone $this->text;
+	}
+
+
+	/**
+	 * Converts the WordPress HTML content to Markdown
+	 *
+	 * @param string $html HTML content, paragraphs may be separated by empty lines only
+	 * @return string Markdown content
+	 */
+	protected function markdown( string $html ) : string
+	{
+		// classic editor content has no paragraph tags, they are added by wpautop() when rendering
+		if( !preg_match( '#<(p|div|h[1-6]|ul|ol|table|blockquote|pre)[\s>]#i', $html ) )
+		{
+			$list = preg_split( '/\n\s*\n/', trim( $html ) ) ?: [];
+			$html = '<p>' . implode( '</p><p>', array_map( fn( $str ) => nl2br( $str, false ), $list ) ) . '</p>';
+		}
+
+		return \Aimeos\MShop\Text\Markdown::fromHtml( $html );
 	}
 }
